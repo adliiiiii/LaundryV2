@@ -1,4 +1,54 @@
-@extends('layouts.app') @section('title','Order') @section('heading','Transaksi order')
-@section('content')<div class="d-flex justify-content-between align-items-center mb-4"><div><h1 class="h3 fw-bold">Order</h1><p class="text-secondary mb-0">Semua transaksi laundry.</p></div><a class="btn btn-primary" href="{{ route('orders.create') }}">+ Buat order</a></div>
-<div class="card p-3"><form class="row g-2 mb-3" method="GET"><div class="col-md-6"><input name="search" class="form-control" placeholder="Nama pelanggan atau kode order" value="{{ request('search') }}"></div><div class="col-md-3"><select name="status" class="form-select"><option value="">Semua status</option>@foreach(\App\Models\Order::STATUSES as $status)<option value="{{ $status }}" @selected(request('status')===$status)>{{ ucfirst($status) }}</option>@endforeach</select></div><div class="col-md-3"><button class="btn btn-outline-primary">Filter</button></div></form>
-<div class="table-responsive"><table class="table"><thead><tr><th>Kode</th><th>Pelanggan</th><th>Telepon</th><th>Tanggal masuk</th><th>Estimasi</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>@forelse($orders as $order)<tr><td class="fw-semibold">{{ $order->order_code }}</td><td>{{ $order->customer_name }}</td><td>{{ $order->customer_phone }}</td><td>{{ $order->entry_date->format('d/m/Y') }}</td><td>{{ $order->estimated_finish_date->format('d/m/Y') }}</td><td>Rp {{ number_format($order->total_price,0,',','.') }}</td><td><span class="badge bg-{{ $order->status==='diproses'?'warning':($order->status==='selesai'?'success':'secondary') }}">{{ ucfirst($order->status) }}</span></td><td><a href="{{ route('orders.show',$order) }}">Detail</a></td></tr>@empty<tr><td colspan="8" class="text-center">Belum ada order.</td></tr>@endforelse</tbody></table></div>{{ $orders->links() }}</div>@endsection
+@extends('layouts.app')
+@section('title', 'Order')
+@section('heading', 'Antrean order')
+@section('content')
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Transaksi</span>
+        <h1>Antrean order</h1>
+        <p class="page-sub">Semua transaksi laundry yang tercatat.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ route('orders.create') }}">+ Buat order</a>
+</div>
+
+<div class="panel">
+    <form class="table-toolbar" method="GET">
+        <input name="search" class="form-control" placeholder="Cari nama pelanggan atau kode order" value="{{ request('search') }}">
+        <select name="status" class="form-select" style="max-width:200px">
+            <option value="">Semua status</option>
+            @foreach(\App\Models\Order::STATUSES as $status)
+                <option value="{{ $status }}" @selected(request('status') === $status)>{{ ucfirst($status) }}</option>
+            @endforeach
+        </select>
+        <button class="btn btn-outline-primary">Filter</button>
+        @if(request()->filled('search') || request()->filled('status'))
+            <a class="btn btn-light" href="{{ route('orders.index') }}">Reset</a>
+        @endif
+    </form>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>Kode</th><th>Pelanggan</th><th>Telepon</th><th>Masuk</th><th>Estimasi</th><th>Total</th><th>Status</th><th class="text-end">Aksi</th></tr>
+            </thead>
+            <tbody>
+                @forelse($orders as $order)
+                    <tr>
+                        <td class="cell-strong">{{ $order->order_code }}</td>
+                        <td>{{ $order->customer_name }}</td>
+                        <td class="cell-muted">{{ $order->customer_phone }}</td>
+                        <td class="cell-muted">{{ $order->entry_date->format('d/m/Y') }}</td>
+                        <td class="cell-muted">{{ $order->estimated_finish_date->format('d/m/Y') }}</td>
+                        <td class="mono">Rp {{ number_format($order->total_price, 0, ',', '.') }}</td>
+                        <td><span class="status st-{{ $order->status }}">{{ ucfirst($order->status) }}</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ route('orders.show', $order) }}">Detail</a></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="8" class="text-center cell-muted py-4">Belum ada order.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+    {{ $orders->links() }}
+</div>
+@endsection

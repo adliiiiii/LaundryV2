@@ -29,8 +29,8 @@ class OrderCreationTest extends TestCase
             'order_code' => 'LDR-20261112-0001',
             'customer_name' => 'Pelanggan Tes',
             'total_price' => 22500,
-            'estimated_finish_date' => '2026-11-14',
         ]);
+        $this->assertSame('2026-11-14', \App\Models\Order::firstOrFail()->estimated_finish_date->toDateString());
         $this->assertDatabaseHas('order_items', [
             'item_id' => $item->id,
             'item_name' => 'Cuci setrika',
